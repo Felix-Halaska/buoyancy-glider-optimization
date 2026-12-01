@@ -56,10 +56,12 @@ def slocum_eoms(t_span, states, m_b, r_p):
     v1 = -z_dot*np.sin(theta) + x_dot*np.cos(theta)
     v3 = x_dot*np.sin(theta) - z_dot*np.cos(theta)
 
-    V = np.sqrt(v1**2 + v3**2)
+    # V = np.sqrt(v1**2 + v3**2)
 
     # calculate angle of attack and glide angle (epsilon)
     aoa = np.arctan2(v3,v1)
+
+    V = abs(z_dot/(np.sin(theta - aoa)))
 
     epsilon = theta - aoa
 
@@ -76,41 +78,56 @@ def slocum_eoms(t_span, states, m_b, r_p):
     # calculate accelerations
     e1_ddot = L * np.sin(aoa) - D*np.cos(theta) - m0*g*np.sin(theta)
     e3_ddot = L * np.cos(aoa) + D*np.sin(theta) -m0*g*np.cos(theta)
-    theta_ddot = (m_f1 - m_f3)*v1*v3 -m_bar*g*(r_p*np.cos(theta)) - m_b*g*(r_b*np.cos(theta)) + M_dl
+    theta_ddot = (m_f3 - m_f1)*v1*v3 -m_bar*g*(r_p*np.cos(theta)) - m_b*g*(r_b*np.cos(theta)) + M_dl
 
     x_ddot = e1_ddot * np.cos(theta) + e3_ddot * np.sin(theta)
     z_ddot = -e1_ddot * np.sin(theta) + e3_ddot * np.cos(theta)
+    # x_ddot = -e1_ddot * np.sin(theta) + e3_ddot * np.cos(theta)
+    # z_ddot = -e1_ddot * np.cos(theta) -e3_ddot * np.sin(theta)
+
+    # print([x_dot,z_dot,theta_dot,x_ddot,z_ddot,theta_ddot])
 
     return [x_dot,z_dot,theta_dot,x_ddot,z_ddot,theta_ddot]
     
-v_b = 2.5e-4
+v_b = 0
 m_b = v_b * 1000
-r_p = 0.25
+r_p = 0
 
 control_vec = pd.Series([m_b, r_p])
 
 x = 0
 z = 0
-theta = -np.pi/2
-x_dot = 1
-z_dot = 1
-theta_dot = 0
+theta_deg = 0
+theta = np.deg2rad(theta_deg)
+x_dot = 0.1
+z_dot = 0.1
+theta_dot = 0.1
 
 ics = (x,z,theta,x_dot,z_dot,theta_dot)
 
-t_span = [0,1000]
+t_span = [0,10]
 
 glide_path = state_transition(ics,control_vec, t_span)
 
-# print(glide_path.t)
-print(glide_path.y)
-# print(np.shape(glide_path.y))
+print(glide_path)
 
 t_res = glide_path.t
 state_res = glide_path.y
 
-plt.scatter(state_res[0,:],state_res[1,:],t_res)
+# print(t_res)
+
+# print(state_res[0,:])
+# print(state_res[1,:])
+
+plt.scatter(state_res[0,:],state_res[1,:])
 plt.xlabel("X Position")
 plt.ylabel("Z Position")
+plt.title("Steady Control Input Glide Path")
+plt.show()
+
+plt.scatter(t_res, state_res[3,:])
+plt.scatter(t_res, state_res[4,:])
+plt.xlabel("Time")
+plt.ylabel("Velocity")
 plt.title("Steady Control Input Glide Path")
 plt.show()
