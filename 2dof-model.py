@@ -69,7 +69,7 @@ def slocum_eoms(t_span, states, m_b, r_p):
     epsilon = theta - aoa
 
     # fit aerodynamic coefficients from j.g. graver 2003
-    c_d = 0.214 * aoa * 32.3 * aoa**2
+    c_d = 0.214 * aoa + 32.3 * aoa**2
     c_l = 11.76 * aoa + 4.6 * aoa * abs(aoa)
     c_m = 0.63 * aoa
 
@@ -100,10 +100,10 @@ control_vec = pd.Series([m_b, r_p])
 
 x = 0
 z = 0
-theta_deg = -0.1
+theta_deg = 0
 theta = np.deg2rad(theta_deg)
-x_dot = 0.1
-z_dot = 0
+x_dot = 0
+z_dot = 0.1
 theta_dot = 0
 
 ics = (x,z,theta,x_dot,z_dot,theta_dot)
