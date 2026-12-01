@@ -21,7 +21,7 @@ def state_transition(init_cond: tuple[float,float,float,float,float,float], inpu
         slocum_eoms, 
         [t_span[0], t_span[-1]], 
         init_cond, 
-        method='RK45', 
+        method='Radau', 
         args=control_inputs,
         dense_output=True,
         )
@@ -32,6 +32,9 @@ def slocum_eoms(t_span, states, m_b, r_p):
 
     # grab previous states
     x,z,theta,x_dot,z_dot,theta_dot = states
+
+    # theta wrapping to [0,2pi]
+    theta = theta % (2 * np.pi)
 
     # aerodynamic constants
     rho = 1000 #kg/m**3
@@ -56,12 +59,12 @@ def slocum_eoms(t_span, states, m_b, r_p):
     v1 = -z_dot*np.sin(theta) + x_dot*np.cos(theta)
     v3 = x_dot*np.sin(theta) - z_dot*np.cos(theta)
 
-    # V = np.sqrt(v1**2 + v3**2)
+    V = np.sqrt(v1**2 + v3**2)
 
     # calculate angle of attack and glide angle (epsilon)
     aoa = np.arctan2(v3,v1)
 
-    V = abs(z_dot/(np.sin(theta - aoa)))
+    # V = abs(z_dot/(np.sin(theta - aoa)))
 
     epsilon = theta - aoa
 
@@ -76,8 +79,8 @@ def slocum_eoms(t_span, states, m_b, r_p):
     M_dl = 0.5 * rho * c_m * A * V**2
 
     # calculate accelerations
-    e1_ddot = L * np.sin(aoa) - D*np.cos(theta) - m0*g*np.sin(theta)
-    e3_ddot = L * np.cos(aoa) + D*np.sin(theta) -m0*g*np.cos(theta)
+    e1_ddot = L * np.sin(aoa) - D*np.cos(aoa) - m0*g*np.sin(theta)
+    e3_ddot = L * np.cos(aoa) + D*np.sin(aoa) -m0*g*np.cos(theta)
     theta_ddot = (m_f3 - m_f1)*v1*v3 -m_bar*g*(r_p*np.cos(theta)) - m_b*g*(r_b*np.cos(theta)) + M_dl
 
     x_ddot = e1_ddot * np.cos(theta) + e3_ddot * np.sin(theta)
@@ -97,15 +100,15 @@ control_vec = pd.Series([m_b, r_p])
 
 x = 0
 z = 0
-theta_deg = 0
+theta_deg = -0.1
 theta = np.deg2rad(theta_deg)
 x_dot = 0.1
-z_dot = 0.1
-theta_dot = 0.1
+z_dot = 0
+theta_dot = 0
 
 ics = (x,z,theta,x_dot,z_dot,theta_dot)
 
-t_span = [0,10]
+t_span = [0,100]
 
 glide_path = state_transition(ics,control_vec, t_span)
 
