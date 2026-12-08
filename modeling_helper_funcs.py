@@ -52,8 +52,9 @@ def slocum_eoms(t_span, states, m_b, r_p):
     r_b = 0
     r_hull_x = 1.5
     r_hull_z = 0.3
-    I_x = np.pi * r_hull_x * r_hull_z**3 / 4
-    I_y = np.pi * r_hull_z * r_hull_x**3 / 4
+    I_x = (1 / 5) * m * (2 * r_hull_z**2)  # roll
+    I_y = (1 / 5) * m * (r_hull_x**2 + r_hull_z**2)  # pitch
+    I_z = (1 / 5) * m * (r_hull_z**2 + r_hull_x**2)  # yaw
 
     # calculate mass of vehicle and net buoyancy
     m_v = m_hull + m_b + m_bar
