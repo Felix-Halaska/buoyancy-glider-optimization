@@ -61,8 +61,8 @@ def slocum_eoms(t_span, states, m_b, r_p):
     m0 = m_v - m
 
     # added mass moment terms from j.g. graver (2003)
-    m_f1 = 1
-    m_f3 = 2
+    m_f1 = 10 #1
+    m_f3 = 10 #2
 
     # velocity frame transformations
     v1 = -z_dot * np.sin(theta) + x_dot * np.cos(theta)
@@ -95,8 +95,8 @@ def slocum_eoms(t_span, states, m_b, r_p):
     e3_ddot = (-L * np.cos(aoa) - D * np.sin(aoa) + m0 * g * np.cos(theta)) / m_v
     theta_ddot = (
         (m_f3 - m_f1) * v1 * v3
-        - m_bar * g * (r_p * np.sin(theta))
-        - m_b * g * (r_b * np.sin(theta))
+        #- m_bar * g * (r_p * np.sin(theta))
+       # - m_b * g * (r_b * np.cos(theta))
         + M_dl
     )  / I_y
 
