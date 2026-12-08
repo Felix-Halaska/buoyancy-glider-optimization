@@ -90,14 +90,14 @@ def slocum_eoms(t_span, states, m_b, r_p):
     # e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta)) / m_v
     # e3_ddot = (L * np.cos(aoa) + D * np.sin(aoa) - m0 * g * np.cos(theta)) / m_v
 
-    e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta))
-    e3_ddot = (-L * np.cos(aoa) - D * np.sin(aoa) + m0 * g * np.cos(theta))
+    e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta)) / m_v
+    e3_ddot = (-L * np.cos(aoa) - D * np.sin(aoa) + m0 * g * np.cos(theta)) / m_v
     theta_ddot = (
         (m_f3 - m_f1) * v1 * v3
-        - m_bar * g * (r_p * np.cos(theta))
-        - m_b * g * (r_b * np.cos(theta))
+        - m_bar * g * (r_p * np.sin(theta))
+        - m_b * g * (r_b * np.sin(theta))
         + M_dl
-    )  # TODO: divide by proper inertial term
+    )  / I_y
 
     x_ddot = e1_ddot * np.cos(theta) + e3_ddot * np.sin(theta)
     z_ddot = -e1_ddot * np.sin(theta) + e3_ddot * np.cos(theta)
