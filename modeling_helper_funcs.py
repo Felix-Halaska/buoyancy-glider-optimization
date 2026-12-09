@@ -25,14 +25,33 @@ def state_transition(
         [t_span[0], t_span[-1]],
         init_cond,
         method="Radau",
-        args=control_inputs,
+        args=(control_inputs, None),
         dense_output=True,
     )
 
     return state
 
 
-def slocum_eoms(t_span, states, m_b, r_p):
+def inertial_balance_state_transition(
+    init_cond: tuple[float, float, float, float, float, float],
+    added_mass_diff: float,
+    t_span,
+):
+    state = solve_ivp(
+        slocum_eoms,
+        [t_span[0], t_span[-1]],
+        init_cond,
+        method="Radau",
+        args=(pd.Series([0, 0]), added_mass_diff),
+        dense_output=True,
+    )
+
+    return state
+
+
+def slocum_eoms(t_span, states, control_inputs=pd.Series([0, 0]), added_mass_diff=1):
+    # grab control inputs
+    m_b, r_p = control_inputs
 
     # grab previous states
     x, z, theta, x_dot, z_dot, theta_dot = states
@@ -59,10 +78,6 @@ def slocum_eoms(t_span, states, m_b, r_p):
     # calculate mass of vehicle and net buoyancy
     m_v = m_hull + m_b + m_bar
     m0 = m_v - m
-
-    # added mass moment terms from j.g. graver (2003)
-    m_f1 = 1
-    m_f3 = 2
 
     # velocity frame transformations
     v1 = -z_dot * np.sin(theta) + x_dot * np.cos(theta)
@@ -94,11 +109,11 @@ def slocum_eoms(t_span, states, m_b, r_p):
     e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta)) / m_v
     e3_ddot = (-L * np.cos(aoa) - D * np.sin(aoa) + m0 * g * np.cos(theta)) / m_v
     theta_ddot = (
-        (m_f3 - m_f1) * v1 * v3
+        added_mass_diff * v1 * v3
         - m_bar * g * (r_p * np.sin(theta))
         - m_b * g * (r_b * np.sin(theta))
         + M_dl
-    )  / I_y
+    ) / I_y
 
     x_ddot = e1_ddot * np.cos(theta) + e3_ddot * np.sin(theta)
     z_ddot = -e1_ddot * np.sin(theta) + e3_ddot * np.cos(theta)
