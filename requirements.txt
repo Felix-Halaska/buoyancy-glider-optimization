@@ -1,3 +1,5 @@
-py-grama>=0.3.8
-jupyterlab
-scikit-learn
+matplotlib==3.9.4
+numpy==1.26.4
+pandas==1.5.3
+py_grama==0.3.8
+scipy==1.13.1
