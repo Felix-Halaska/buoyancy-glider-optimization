@@ -17,47 +17,29 @@ def state_transition(
     # grab constant control inputs
     m_b = input_vec[0]
     r_p = input_vec[1]
+    D_m = input_vec[2]
 
-    control_inputs = (m_b, r_p)
+    control_inputs = (m_b, r_p, D_m)
 
     state = solve_ivp(
         slocum_eoms,
         [t_span[0], t_span[-1]],
         init_cond,
         method="Radau",
-        args=(control_inputs, None),
+        args=control_inputs,
         dense_output=True,
     )
 
     return state
 
 
-def inertial_balance_state_transition(
-    init_cond: tuple[float, float, float, float, float, float],
-    added_mass_diff: float,
-    t_span,
-):
-    state = solve_ivp(
-        slocum_eoms,
-        [t_span[0], t_span[-1]],
-        init_cond,
-        method="Radau",
-        args=(pd.Series([0, 0]), added_mass_diff),
-        dense_output=True,
-    )
-
-    return state
-
-
-def slocum_eoms(t_span, states, control_inputs=pd.Series([0, 0]), added_mass_diff=1):
-    # grab control inputs
-    m_b, r_p = control_inputs
+def slocum_eoms(t_span, states, m_b, r_p, D_m):
 
     # grab previous states
     x, z, theta, x_dot, z_dot, theta_dot = states
 
     # theta wrapping to [0,2pi]
-    theta = theta % (2 * np.pi)
+    # theta = theta % (2 * np.pi)
 
     # aerodynamic constants
     rho = 1000  # kg/m**3
@@ -80,8 +62,8 @@ def slocum_eoms(t_span, states, control_inputs=pd.Series([0, 0]), added_mass_dif
     m0 = m_v - m
 
     # added mass moment terms from j.g. graver (2003)
-    m_f1 = 10  # 1
-    m_f3 = 10  # 2
+    m_f1 = 1  # 1
+    m_f3 = 2  # 2
 
     # velocity frame transformations
     v1 = -z_dot * np.sin(theta) + x_dot * np.cos(theta)
@@ -99,12 +81,16 @@ def slocum_eoms(t_span, states, control_inputs=pd.Series([0, 0]), added_mass_dif
     # fit aerodynamic coefficients from j.g. graver 2003
     c_d = 0.214 * aoa + 32.3 * aoa**2
     c_l = 11.76 * aoa + 4.6 * aoa * abs(aoa)
-    c_m = 0.63 * aoa
+    # c_m = 0.63 * aoa
+    c_m = 0
 
     # calculate forces
     L = 0.5 * rho * c_l * A * V**2
     D = 0.5 * rho * c_d * A * V**2
     M_dl = 0.5 * rho * c_m * A * V**2
+
+    #moment drag constant
+    # D_m = 1
 
     # calculate accelerations
     # e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta)) / m_v
@@ -112,11 +98,13 @@ def slocum_eoms(t_span, states, control_inputs=pd.Series([0, 0]), added_mass_dif
 
     e1_ddot = (L * np.sin(aoa) - D * np.cos(aoa) - m0 * g * np.sin(theta)) / m_v
     e3_ddot = (-L * np.cos(aoa) - D * np.sin(aoa) + m0 * g * np.cos(theta)) / m_v
+
     theta_ddot = (
-        added_mass_diff * v1 * v3
+        (m_f3-m_f1) * v1 * v3
         - m_bar * g * (r_p * np.sin(theta))
         - m_b * g * (r_b * np.sin(theta))
         + M_dl
+        - D_m * theta_dot
     ) / I_y
 
     x_ddot = e1_ddot * np.cos(theta) + e3_ddot * np.sin(theta)

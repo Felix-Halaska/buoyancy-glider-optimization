@@ -1,18 +1,17 @@
 import scipy as sp
 import numpy as np
 import pandas as pd
-from scipy.integrate import solve_ivp
 import matplotlib
 
 matplotlib.use("TkAgg")  # Or 'QtAgg' if you installed PyQt
 import matplotlib.pyplot as plt
 
-from modeling_helper_funcs import state_transition, slocum_eoms
+from modeling_helper_funcs import state_transition
 
 # constants
 rho_water = 1 #g/cc
 
-# control input constraints
+# control inputs
 v_b = 0
 r_p = 0
 
