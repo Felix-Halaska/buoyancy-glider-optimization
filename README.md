@@ -9,8 +9,6 @@ and deflating a fluid sac and changing its mass distribution by translating a mo
 Our goal was to find the optimal configuration of these two control inputs to achieve a steady-state dive with the 
 maximum forward velocity, allowing faster transits and data collection. The main sections of this project were:
 
-![Diagram of an underwater glider with several mechanical features for state control.](images/slocum_image.png)
-
 ### 1. Implementation of the Simplified Graver Model
     
 In his 2005 PhD thesis, J. G. Graver presents dynamic models for multiple underwater buoyancy glides. We implemented his steady-state simplified Slocum model, simplifying the mass distribution and constraining the glider to 3 degrees of freedom describing equilibrium motion on a flat plane. In the process of implementing the model, we used optimization to fit missing constants to glide data included with the thesis.
