@@ -84,7 +84,7 @@ def main():
 def glide_objective(controls):
     """Objective function for the model to optimize
     Args:
-        controls(list): list of values for the control inputs (buoyancy mass and sliding mass position)
+        controls(dataframe): list of values for the control inputs (buoyancy mass and sliding mass position)
     Returns:
         (dataframe): dataframe containing the model output variables
     
