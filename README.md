@@ -40,6 +40,7 @@ This project contains the following files:
 ├── requirements.txt
 ├── sliding_mass_offset_sweep.py
 ├── steady_state_optimization.py
+├── final_report.pdf
 ```
 
 - `data` holds optimization results as csv files
@@ -50,3 +51,4 @@ This project contains the following files:
 - `optimized_glide_paths.py` is plotting code for the optimization results and quanitifying the improvement over validation glides.
 - `sliding_mass_offset_sweep.py` is sliding mass position fitting for the model.
 - `steady_state_optimization.py` is the final model wrapped into an optimizable form and the optimizer.
+- `final_report.pdf` is the full writeup and documentation for this project.
