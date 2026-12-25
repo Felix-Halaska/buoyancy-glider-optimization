@@ -33,6 +33,7 @@ This project contains the following files:
 ├── data/
 ├── depreciated/
 ├── images/
+├── final_report.pdf
 |── glide_test_paths.py
 ├── optimization_surface_sweep.py
 ├── optimized_glide_paths.py
@@ -40,15 +41,14 @@ This project contains the following files:
 ├── requirements.txt
 ├── sliding_mass_offset_sweep.py
 ├── steady_state_optimization.py
-├── final_report.pdf
 ```
 
 - `data` holds optimization results as csv files
 - `depreciated` holds code files that are not used in the final results
 - `images` holds saved plot images and an image for this readme.
+- `final_report.pdf` is the full writeup and documentation for this project.
 - `glide_test_paths.py` is the model validation code.
 - `optimization_surface_sweep.py` is plotting code for the optimization results, showing the optimization surfaces through parameter sweeps.
 - `optimized_glide_paths.py` is plotting code for the optimization results and quanitifying the improvement over validation glides.
 - `sliding_mass_offset_sweep.py` is sliding mass position fitting for the model.
 - `steady_state_optimization.py` is the final model wrapped into an optimizable form and the optimizer.
-- `final_report.pdf` is the full writeup and documentation for this project.
