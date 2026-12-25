@@ -49,6 +49,9 @@ def main():
     r_p1_opt_1 = -0.015
     r_p1_opt_2 = -0.0265
 
+    theta_opt_1 = 0.6575
+    theta_opt_2 = -0.6575
+
     # model output optimal values (from optimizer output file)
     opt_1 = 0.5397
     opt_2 = 0.3995
@@ -145,6 +148,18 @@ def main():
     plt.savefig("images/sliding_mass_sweep_results.png", dpi=300, bbox_inches="tight")
     plt.show()
 
+    # creating theta over both sweeps
+    plt.plot(np.rad2deg(x_vel_pos_1.theta), x_vel_pos_1.x_vel_max, lw=thickness, zorder=1, label="Climb Surface")
+    plt.plot(np.rad2deg(x_vel_pos_2.theta), x_vel_pos_2.x_vel_max, lw=thickness, zorder=1, label="Dive Surface")
+    plt.scatter(np.rad2deg(theta_opt_1), opt_1, marker="x", c="red", s=150, lw=4, zorder=3, label="Optimal Pitch Angles")
+    plt.scatter(np.rad2deg(theta_opt_2), opt_2, marker="x", c="red", s=150, lw=4, zorder=3)
+    plt.title("Horizontal Glide Velocity vs Pitch Angle")
+    plt.xlabel("Pitch Angle [deg]")
+    plt.ylabel("Horizontal Velocity [m/s]")
+    plt.legend()
+    plt.savefig("images/pitch_angle_sweep_results.png", dpi=300, bbox_inches="tight")
+    plt.show()
+
 def glide_objective(controls):
     """Objective function for the model to optimize
     Args:
@@ -224,6 +239,7 @@ def glide_objective(controls):
     # return the inverse of velocities (since optimizer minimizes) along with pitch angle and root-finder status
     return gr.df_make(
             x_vel_max = x_vel,
+            theta = theta,
             root_success = success,
         )
 
